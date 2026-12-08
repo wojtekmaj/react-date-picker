@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { act } from 'react';
@@ -51,8 +51,9 @@ describe('DatePicker', () => {
       </form>,
     );
 
-    const form = container.querySelector('form') as HTMLFormElement;
+    const form = container.querySelector('form');
     const customInputs = container.querySelectorAll('[data-input="true"]');
+    assert(form);
 
     expect(customInputs).toHaveLength(3);
 
@@ -562,7 +563,8 @@ describe('DatePicker', () => {
   it('closes Calendar when changing value by default', async () => {
     const { container } = await render(<DatePicker {...defaultProps} isOpen />);
 
-    const firstTile = container.querySelector('.react-calendar__tile') as HTMLButtonElement;
+    const firstTile = container.querySelector('.react-calendar__tile');
+    assert(firstTile);
 
     await act(async () => {
       await userEvent.click(firstTile);
@@ -574,7 +576,8 @@ describe('DatePicker', () => {
   it('closes Calendar when changing value with prop closeCalendar = true', async () => {
     const { container } = await render(<DatePicker {...defaultProps} closeCalendar isOpen />);
 
-    const firstTile = container.querySelector('.react-calendar__tile') as HTMLButtonElement;
+    const firstTile = container.querySelector('.react-calendar__tile');
+    assert(firstTile);
 
     await act(async () => {
       await userEvent.click(firstTile);
@@ -588,7 +591,8 @@ describe('DatePicker', () => {
       <DatePicker {...defaultProps} closeCalendar={false} isOpen />,
     );
 
-    const firstTile = container.querySelector('.react-calendar__tile') as HTMLButtonElement;
+    const firstTile = container.querySelector('.react-calendar__tile');
+    assert(firstTile);
 
     await act(async () => {
       await userEvent.click(firstTile);
@@ -606,7 +610,8 @@ describe('DatePicker', () => {
       <DatePicker {...defaultProps} isOpen shouldCloseCalendar={shouldCloseCalendar} />,
     );
 
-    const firstTile = container.querySelector('.react-calendar__tile') as HTMLButtonElement;
+    const firstTile = container.querySelector('.react-calendar__tile');
+    assert(firstTile);
 
     await act(async () => {
       await userEvent.click(firstTile);

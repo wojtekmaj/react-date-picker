@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { assert, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
@@ -563,7 +563,9 @@ describe('DateInput', () => {
     }
   }
 
-  function triggerChange(element: HTMLInputElement, value: string) {
+  function triggerChange(element: HTMLInputElement | null, value: string) {
+    assert(element);
+
     setNativeValue(element, value);
     element.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
   }
@@ -576,7 +578,7 @@ describe('DateInput', () => {
       <DateInput {...defaultProps} onChange={onChange} value={date} />,
     );
 
-    const nativeInput = container.querySelector('input[type="date"]') as HTMLInputElement;
+    const nativeInput = container.querySelector<HTMLInputElement>('input[type="date"]');
 
     triggerChange(nativeInput, '2017-09-20');
 
@@ -592,7 +594,7 @@ describe('DateInput', () => {
       <DateInput {...defaultProps} onChange={onChange} value={date} />,
     );
 
-    const nativeInput = container.querySelector('input[type="date"]') as HTMLInputElement;
+    const nativeInput = container.querySelector<HTMLInputElement>('input[type="date"]');
 
     triggerChange(nativeInput, '0019-09-20');
 
@@ -612,7 +614,7 @@ describe('DateInput', () => {
       <DateInput {...defaultProps} onChange={onChange} value={date} />,
     );
 
-    const nativeInput = container.querySelector('input[type="date"]') as HTMLInputElement;
+    const nativeInput = container.querySelector<HTMLInputElement>('input[type="date"]');
 
     triggerChange(nativeInput, '');
 
