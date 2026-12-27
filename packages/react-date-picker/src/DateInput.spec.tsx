@@ -1,6 +1,7 @@
 import { assert, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
+import { useLayoutEffect, useState } from 'react';
 
 import DateInput from './DateInput.js';
 
@@ -464,6 +465,44 @@ describe('DateInput', () => {
     await userEvent.type(monthInput, '1');
 
     expect(monthInput).toHaveFocus();
+  });
+
+  it('keeps a second digit entered while the parent commits the first digit', async () => {
+    const onChange = vi.fn();
+    const dayInput = page.getByRole('spinbutton', { name: 'day' });
+
+    function ControlledInput() {
+      const [value, setValue] = useState(new Date(2026, 1, 17));
+      const day = value.getDate();
+
+      useLayoutEffect(() => {
+        if (day === 2) {
+          // Deliver the next input before passive effects for the first digit run.
+          const input = dayInput.element() as HTMLInputElement;
+          input.valueAsNumber = 28;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }, [day]);
+
+      return (
+        <DateInput
+          {...defaultProps}
+          onChange={(nextValue) => {
+            onChange(nextValue);
+            if (nextValue instanceof Date) {
+              setValue(nextValue);
+            }
+          }}
+          value={value}
+        />
+      );
+    }
+
+    await render(<ControlledInput />);
+    await userEvent.fill(dayInput, '2');
+
+    expect(dayInput).toHaveValue(28);
+    expect(onChange).toHaveBeenLastCalledWith(new Date(2026, 1, 28));
   });
 
   it('triggers onChange correctly when changed custom input', async () => {
