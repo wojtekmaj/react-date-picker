@@ -243,7 +243,7 @@ export default function DateInput({
     setIsCalendarOpen(isCalendarOpenProps);
   }, [isCalendarOpenProps]);
 
-  // Sync the parent's value before the next keystroke can be overwritten by an older edit.
+  // Sync before the next keystroke so a pending update cannot overwrite it
   useIsomorphicLayoutEffect(() => {
     const nextValue = getDetailValueFrom({
       value: valueProps,

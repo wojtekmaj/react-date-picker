@@ -477,8 +477,10 @@ describe('DateInput', () => {
 
       useLayoutEffect(() => {
         if (day === 2) {
-          // Deliver the next input before passive effects for the first digit run.
-          const input = dayInput.element() as HTMLInputElement;
+          // Deliver the next input before passive effects for the first digit run
+          const input = dayInput.element();
+          assert(input instanceof HTMLInputElement);
+
           input.valueAsNumber = 28;
           input.dispatchEvent(new Event('input', { bubbles: true }));
         }
@@ -489,6 +491,7 @@ describe('DateInput', () => {
           {...defaultProps}
           onChange={(nextValue) => {
             onChange(nextValue);
+
             if (nextValue instanceof Date) {
               setValue(nextValue);
             }
@@ -499,6 +502,7 @@ describe('DateInput', () => {
     }
 
     await render(<ControlledInput />);
+
     await userEvent.fill(dayInput, '2');
 
     expect(dayInput).toHaveValue(28);
