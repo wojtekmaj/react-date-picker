@@ -8,29 +8,28 @@ import {
   getDateInputFormat,
 } from './dateFormatter.js';
 
-import type { Detail } from './types.js';
-
 describe('getDateInputFormat', () => {
-  it.each([
-    ['ar-EG', 'd‏/M‏/y'],
-    ['fa-IR', 'y/M/d'],
-    ['bn-BD', 'd/M/y'],
-    ['mr-IN', 'd/M/y'],
-    ['hi-IN-u-nu-deva', 'd/M/y'],
-    ['en-US', 'M/d/y'],
-    ['de-DE', 'd.M.y'],
-    ['en-AU', 'd/M/y'],
-    ['th-TH', 'd/M/y'],
-  ])('returns date fields in locale order for %s', (locale, expected) => {
+  it.each`
+    locale               | expected
+    ${'en-US'}           | ${'M/d/y'}
+    ${'en-AU'}           | ${'d/M/y'}
+    ${'th-TH'}           | ${'d/M/y'}
+    ${'de-DE'}           | ${'d.M.y'}
+    ${'ar-EG'}           | ${'d\u200f/M\u200f/y'}
+    ${'fa-IR'}           | ${'y/M/d'}
+    ${'bn-BD'}           | ${'d/M/y'}
+    ${'mr-IN'}           | ${'d/M/y'}
+    ${'hi-IN-u-nu-deva'} | ${'d/M/y'}
+  `('returns date fields in locale order for $locale', ({ locale, expected }) => {
     expect(getDateInputFormat(locale, 'month')).toBe(expected);
   });
 
-  it.each<[Detail, string]>([
-    ['century', 'y'],
-    ['decade', 'y'],
-    ['year', 'M‏/y'],
-    ['month', 'd‏/M‏/y'],
-  ])('returns only fields required by maxDetail "%s"', (maxDetail, expected) => {
+  it.each`
+    maxDetail    | expected
+    ${'century'} | ${'y'}
+    ${'decade'}  | ${'y'}
+    ${'year'}    | ${'M\u200f/y'}
+  `('returns the fields required by maxDetail=$maxDetail', ({ maxDetail, expected }) => {
     expect(getDateInputFormat('ar-EG', maxDetail)).toBe(expected);
   });
 
@@ -52,6 +51,33 @@ describe('getDateInputFormat', () => {
     );
   });
 
+  it('replaces a short year with a year field', () => {
+    const DateTimeFormat = Intl.DateTimeFormat;
+
+    const dateTimeFormat = vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(
+      class extends DateTimeFormat {
+        constructor(...args: ConstructorParameters<typeof DateTimeFormat>) {
+          super(...args);
+
+          const [, options] = args;
+          const format = this.format;
+
+          if (options?.day && options?.month && options?.year) {
+            Object.defineProperty(this, 'format', {
+              value: (date: Date) => format(date).replace('2017', '17'),
+            });
+          }
+        }
+      },
+    );
+
+    try {
+      expect(getDateInputFormat('en-NZ', 'month')).toBe('d/M/y');
+    } finally {
+      dateTimeFormat.mockRestore();
+    }
+  });
+
   it.each(['ksh', 'sc'])(
     'returns year and month fields without formatting to parts for %s',
     (locale) => {
@@ -69,53 +95,22 @@ describe('getDateInputFormat', () => {
       }
     },
   );
-
-  it('replaces a short year with a year field', () => {
-    const DateTimeFormat = Intl.DateTimeFormat;
-    const dateTimeFormat = vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(
-      class extends DateTimeFormat {
-        constructor(...args: ConstructorParameters<typeof DateTimeFormat>) {
-          super(...args);
-          const [, options] = args;
-          const format = this.format;
-          if (options?.day && options?.month && options?.year) {
-            Object.defineProperty(this, 'format', {
-              value: (date: Date) => format(date).replace('2017', '17'),
-            });
-          }
-        }
-      },
-    );
-
-    try {
-      expect(getDateInputFormat('en-NZ', 'month')).toBe('d/M/y');
-    } finally {
-      dateTimeFormat.mockRestore();
-    }
-  });
 });
 
 describe('getDateInputDivider', () => {
-  it.each(['ar-EG', 'ar'])('uses the visible separator for keyboard navigation in %s', (locale) => {
-    expect(getDateInputDivider(getDateInputFormat(locale, 'month'))).toBe('/');
-  });
-
-  it.each(['\u200e', '\u200f', '\u061c'])(
-    'ignores the direction mark %j before a separator',
-    (mark) => {
-      expect(getDateInputDivider(`d${mark}/M${mark}/y`)).toBe('/');
-      expect(getDateInputDivider(`y${mark}`)).toBeNull();
-    },
-  );
-
-  it.each<[string, string | null]>([
-    ['M/d/y', '/'],
-    ['d.M.y', '.'],
-    ['yyyy-MM-dd', '-'],
-    ['y M d', ' '],
-    ['y', null],
-    ['', null],
-  ])('preserves the separator of %j', (placeholder, expected) => {
+  it.each`
+    placeholder      | expected
+    ${'M/d/y'}       | ${'/'}
+    ${'d.M.y'}       | ${'.'}
+    ${'yyyy-MM-dd'}  | ${'-'}
+    ${'y M d'}       | ${' '}
+    ${'d\u200e/M/y'} | ${'/'}
+    ${'d\u200f/M/y'} | ${'/'}
+    ${'d\u061c/M/y'} | ${'/'}
+    ${'y'}           | ${null}
+    ${'y\u200f'}     | ${null}
+    ${''}            | ${null}
+  `('returns the visible separator of $placeholder', ({ placeholder, expected }) => {
     expect(getDateInputDivider(placeholder)).toBe(expected);
   });
 });

@@ -46,20 +46,23 @@ export function getDateInputFormat(locale: string | undefined, maxDetail: Detail
   const date = new Date(2017, 11, 11);
 
   let placeholder = getFormatter(dateInputOptions[maxDetail])(locale, date);
+
   for (const { options, replacement } of datePieces) {
-    const match = getFormatter(options)(locale, date).match(/\d{1,}/);
+    const match = getFormatter(options)(locale, date).match(/\d+/);
 
     if (match) {
       placeholder = placeholder.replace(match[0], replacement);
     }
   }
+
   // See https://github.com/wojtekmaj/react-date-picker/issues/396
   return placeholder.replace('17', 'y');
 }
 
 export function getDateInputDivider(placeholder: string): string | null {
   const dividers = placeholder.match(/[^0-9a-z\u200e\u200f\u061c]/i);
-  return dividers ? dividers[0] : null;
+
+  return dividers?.[0] ?? null;
 }
 
 /**
