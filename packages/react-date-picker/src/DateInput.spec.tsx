@@ -355,6 +355,20 @@ describe('DateInput', () => {
     expect(dayInput).toHaveFocus();
   });
 
+  itIfFullICU(
+    'jumps to the next field when the date separator includes a direction mark',
+    async () => {
+      await render(<DateInput {...defaultProps} locale="ar-EG" />);
+
+      const dayInput = page.getByRole('spinbutton', { name: 'day' });
+      const monthInput = page.getByRole('spinbutton', { name: 'month' });
+
+      await userEvent.type(dayInput, '/');
+
+      expect(monthInput).toHaveFocus();
+    },
+  );
+
   it('does not jump to the next field when right arrow is pressed when the last input is focused', async () => {
     await render(<DateInput {...defaultProps} />);
 
