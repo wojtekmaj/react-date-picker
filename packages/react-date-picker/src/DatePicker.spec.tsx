@@ -495,6 +495,20 @@ describe('DatePicker', () => {
     await waitForElementToBeRemoved(() => container.querySelector('.react-date-picker__calendar'));
   });
 
+  it('keeps Calendar open when the enclosing dialog receives focus', async () => {
+    const { container } = await render(
+      <dialog open>
+        <DatePicker {...defaultProps} isOpen />
+      </dialog>,
+    );
+
+    await act(async () => {
+      triggerFocusInEvent(page.getByRole('dialog'));
+    });
+
+    expect(container.querySelector('.react-calendar')).toBeVisible();
+  });
+
   it('closes Calendar component when focused outside', async () => {
     const { container } = await render(<DatePicker {...defaultProps} isOpen />);
 
