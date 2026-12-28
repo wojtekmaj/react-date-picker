@@ -309,6 +309,26 @@ describe('DatePicker', () => {
     expect(calendar).toBeInTheDocument();
   });
 
+  it('does not open a disabled calendar when the input gains focus', async () => {
+    const onCalendarOpen = vi.fn();
+
+    await render(<DatePicker {...defaultProps} disableCalendar onCalendarOpen={onCalendarOpen} />);
+
+    await userEvent.click(page.getByRole('spinbutton', { name: 'day' }));
+
+    expect(onCalendarOpen).not.toHaveBeenCalled();
+  });
+
+  it('does not consume Escape when disableCalendar hides an open calendar', async () => {
+    await render(<DatePicker {...defaultProps} disableCalendar isOpen />);
+
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+
+    document.body.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it('does not render Calendar component when given disableCalendar & isOpen flags', async () => {
     const { container } = await render(<DatePicker {...defaultProps} disableCalendar isOpen />);
 
