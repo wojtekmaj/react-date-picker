@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getDate, getMonthHuman, getYear } from '@wojtekmaj/date-utils';
 
 import DayInput from './DateInput/DayInput.js';
@@ -206,7 +206,7 @@ export default function DateInput({
   dayPlaceholder,
   disabled,
   format,
-  isCalendarOpen: isCalendarOpenProps = null,
+  isCalendarOpen = null,
   locale,
   maxDate,
   maxDetail = 'month',
@@ -232,16 +232,12 @@ export default function DateInput({
   const monthInput = useRef<HTMLInputElement>(null);
   const monthSelect = useRef<HTMLSelectElement>(null);
   const dayInput = useRef<HTMLInputElement>(null);
-  const [isCalendarOpen, setIsCalendarOpen] = useState(isCalendarOpenProps);
+  const wasCalendarOpen = useRef(isCalendarOpen);
   const lastPressedKey = useRef<KeyboardEvent['key'] | undefined>(undefined);
   const hasPendingInternalChange = useRef(false);
   const previousValueProps = useRef(valueProps);
 
-  useEffect(() => {
-    setIsCalendarOpen(isCalendarOpenProps);
-  }, [isCalendarOpenProps]);
-
-  useEffect(() => {
+  const resetValue = useCallback(() => {
     const nextValue = getDetailValueFrom({
       value: valueProps,
       minDate,
@@ -262,14 +258,17 @@ export default function DateInput({
     }
 
     previousValueProps.current = valueProps;
-  }, [
-    valueProps,
-    minDate,
-    maxDate,
-    maxDetail,
-    // Toggling calendar visibility resets values
-    isCalendarOpen,
-  ]);
+  }, [valueProps, minDate, maxDate, maxDetail]);
+
+  useEffect(resetValue, [resetValue]);
+
+  useEffect(() => {
+    if (wasCalendarOpen.current && !isCalendarOpen) {
+      resetValue();
+    }
+
+    wasCalendarOpen.current = isCalendarOpen;
+  }, [isCalendarOpen, resetValue]);
 
   const valueType = getValueType(maxDetail);
 

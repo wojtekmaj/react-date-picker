@@ -160,6 +160,21 @@ describe('DateInput', () => {
     expect(customInputs.nth(2)).toHaveAttribute('value', '');
   });
 
+  it('preserves an unfinished edit when the calendar opens', async () => {
+    const value = new Date(2026, 2, 31);
+
+    const { rerender } = await render(
+      <DateInput {...defaultProps} isCalendarOpen={false} value={value} />,
+    );
+
+    const monthInput = page.getByRole('spinbutton', { name: 'month' });
+
+    await userEvent.fill(monthInput, '02');
+    await rerender(<DateInput {...defaultProps} isCalendarOpen value={value} />);
+
+    expect(monthInput).toHaveValue(2);
+  });
+
   it('does not clear partial value when reopened with updated min/max props', async () => {
     const { rerender } = await render(
       <DateInput
