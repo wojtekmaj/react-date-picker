@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getDate, getMonthHuman, getYear } from '@wojtekmaj/date-utils';
 
 import DayInput from './DateInput/DayInput.js';
@@ -15,6 +15,8 @@ import { getBegin, getEnd } from './shared/dates.js';
 import { between } from './shared/utils.js';
 
 import type { Detail, LooseValuePiece, Value } from './shared/types.js';
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const getFormatterOptionsCache: Record<string, Intl.DateTimeFormatOptions> = {};
 
@@ -241,7 +243,8 @@ export default function DateInput({
     setIsCalendarOpen(isCalendarOpenProps);
   }, [isCalendarOpenProps]);
 
-  useEffect(() => {
+  // Sync before the next keystroke so a pending update cannot overwrite it
+  useIsomorphicLayoutEffect(() => {
     const nextValue = getDetailValueFrom({
       value: valueProps,
       minDate,
